@@ -23,7 +23,7 @@ function handleError(error, res) {
 
 const getServices = async (req, res) => {
   try {
-    const services = await manager.getServices();
+    const services = await manager.getPaginatedServices(req.query);
     res
       .status(200)
       .json({ status: RESPONSES_STATUS.SUCCESS, payload: services });

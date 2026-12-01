@@ -7,6 +7,9 @@ export default class ServicesRepository {
   getAll() {
     return this.dao.getAll();
   }
+  getPaginated(filter, sort, skip, limit) {
+    return this.dao.getPaginated(filter, sort, skip, limit);
+  }
 
   //Obtener un solo servicio
   getById(id) {

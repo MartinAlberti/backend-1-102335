@@ -4,6 +4,13 @@ export default class ServicesMongoDao {
   getAll() {
     return ServicesModel.find();
   }
+  getPaginated(filter, sort,skip, limit){
+
+    return ServicesModel.find(filter)
+    .sort(sort)
+    .skip(skip)
+    .limit(limit)
+  }
 
   getById(id) {
     return ServicesModel.findById(id);

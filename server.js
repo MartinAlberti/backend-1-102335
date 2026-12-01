@@ -24,6 +24,7 @@ const startServer = async () => {
     });
   } catch (error) {
     console.error("No se pudo inicar el servidor, revisa mongodb y el entorno");
+    console.log(error)
     process.exitCode = 1;
   }
 };
