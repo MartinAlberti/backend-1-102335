@@ -23,22 +23,7 @@ export default class ServicesService {
     this.repository = repository;
   }
 
-  #validate(data, partial = false) {
-    if (!data || typeof data !== "object") {
-      throw invalid("La data tiene que ser un objeto JSON");
-    }
 
-    if (!partial) {
-      for (const field of REQUIRED_FIELDS) {
-        if (data[field] === undefined || data[field] === null) {
-          throw invalid(`Falta el dato: ${field}`);
-        }
-      }
-    }
-    if (data.available !== undefined && typeof data.available !== "boolean") {
-      throw invalid("Available debe ser true o false");
-    }
-  }
 
   getServices() {
     return this.repository.getAll();
@@ -74,12 +59,12 @@ export default class ServicesService {
 
     const sort = { [sortBy]: order === "asc" ? 1 : -1, _id: 1 };
 
-    const pageNumer = Number(page);
+    const pageNumber = Number(page);
     const limitNumber = Number(limit);
     if (
       typeof page !== "string" ||
-      !Number.isInteger(pageNumer) ||
-      pageNumer < 1
+      !Number.isInteger(pageNumber) ||
+      pageNumber < 1
     ) {
       throw invalid("page debe ser un numero entero mayor a 1");
     }
@@ -94,10 +79,52 @@ export default class ServicesService {
     //pageNumber : numero de pagina solicitada
     //limitNumer: cantidad de documentos por pagina
     //skip: Restamos 1 porque la primera pagina no debe saltar ningun documento
-    const skip = (pageNumer - 1) * limitNumber;
+    const skip = (pageNumber - 1) * limitNumber;
     if (!Number.isInteger(skip)) throw invalid("page fuera de rango");
 
-    return this.repository.getPaginated(filter, sort, skip, limitNumber);
+    const { services, total } = await this.repository.getPaginated(
+      filter,
+      sort,
+      skip,
+      limitNumber,
+    );
+    //Calcular el total de paginas, redondeando hacia arriba
+    const totalPages = Math.ceil(total / limitNumber);
+    //Verificamos si existe una pagina anterior
+    const hasPrevPage = totalPages > 0 && pageNumber > 1;
+    //Verificamos si existe una pagina siguiente
+    const hasNextPage = pageNumber < totalPages;
+
+    //Si existe una pagina anterior, obtenemos su numero
+    const prevPage = hasPrevPage ? Math.min(pageNumber - 1, totalPages) : null;
+    //Si existe una pagina siguiente,le sumamos 1 a la pagina actual
+    //Si no existe, devolvemos null
+    const nextPage = hasNextPage ? pageNumber + 1 : null;
+
+    const link = (target) => {
+      const params = new URLSearchParams({
+        ...filter,
+        page: target,
+        limit: limitNumber,
+        sortBy,
+        order,
+      });
+      return `/api/services?${params}`;
+    };
+
+    return {
+      payload: services,
+      total,
+      page: pageNumber,
+      limit: limitNumber,
+      totalPages,
+      hasPrevPage,
+      hasNextPage,
+      prevPage,
+      nextPage,
+      prevLink: hasPrevPage ? link(prevPage) : null,
+      nextLink: hasNextPage ? link(nextPage) : null,
+    };
   }
 
   getServiceById(id) {
@@ -105,7 +132,7 @@ export default class ServicesService {
   }
 
   async addService(data) {
-    this.#validate(data);
+  
     const { name, description, duration, price, category, available } = data;
     const service = await this.repository.create({
       name,
@@ -119,7 +146,6 @@ export default class ServicesService {
   }
 
   async updateService(id, data) {
-    this.#validate(data, true);
     const updatedData = {};
     for (const field of REQUIRED_FIELDS) {
       if (data[field] !== undefined) updatedData[field] = data[field];

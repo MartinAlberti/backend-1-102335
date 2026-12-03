@@ -4,12 +4,13 @@ export default class ServicesMongoDao {
   getAll() {
     return ServicesModel.find();
   }
-  getPaginated(filter, sort,skip, limit){
-
-    return ServicesModel.find(filter)
-    .sort(sort)
-    .skip(skip)
-    .limit(limit)
+  async getPaginated(filter, sort, skip, limit) {
+    const services = await ServicesModel.find(filter)
+      .sort(sort)
+      .skip(skip)
+      .limit(limit);
+    const total = await ServicesModel.countDocuments(filter);
+    return { services, total };
   }
 
   getById(id) {

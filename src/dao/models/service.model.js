@@ -7,7 +7,7 @@ const serviceSchema = new mongoose.Schema(
     duration: { type: Number, required: true, min: 1 },
     price: { type: Number, required: true, min: 0 },
     category: { type: String, required: true, trim: true },
-    available: { type: Boolean, required: true },
+    available: { type: Boolean, required: true, default: true },
   },
   { timestamps: true },
   { isDeleted: { type: Boolean, default: false } },
