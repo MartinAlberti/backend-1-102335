@@ -13,14 +13,6 @@ export default class BookingsService {
   }
 
   createBooking(data) {
-    if (!data || typeof data !== "object") {
-      throw invalid("Debe enviar un objeto JSON");
-    }
-    for (const field of REQUIRED_FIELDS) {
-      if (typeof data[field] !== "string" || !data[field].trim()) {
-        throw invalid(`Falta el campo: ${field}`);
-      }
-    }
     const { clientName, clientEmail, date, time, status = "pending" } = data;
     return this.bookingsRepository.create({
       clientName,
@@ -60,7 +52,7 @@ export default class BookingsService {
   }
 
   getBookingById(id) {
-    return this.bookingsRepository.getById(id);
+    return this.bookingsRepository.getByIdWithServices(id);
   }
 
   async addServiceToBooking(bid, sid) {

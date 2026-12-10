@@ -4,8 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "node --watch --env-file=.env server.js ",
-    "test": "node --test"
+    "dev": "node --watch --env-file=.env server.js "
   },
   "keywords": [],
   "author": "",

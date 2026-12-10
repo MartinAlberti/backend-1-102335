@@ -12,6 +12,9 @@ export default class BookingsMongoDao {
   getById(id) {
     return BookingModel.findById(id);
   }
+  getByIdWithServices(id){
+    return BookingModel.findById(id).populate("services.service")
+  }
   create(data) {
     return BookingModel.create(data);
   }

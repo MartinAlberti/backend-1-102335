@@ -13,10 +13,30 @@ function validateId(id) {
 
 const renderServices = async (req, res) => {
   try {
-    const servicePlain = await servicesService.getServices();
-    const services = plain(servicePlain);
-    res.render("services", { title: "Servicios", services });
-  } catch (error) {}
+    //Reutilizamos la consulta paginada con enlaces para Handlebars
+    const result = await servicesService.getPaginatedServices(
+      req.query,
+      "/services",
+    );
+    const services = plain(result.payload);
+    // Enviamos los servicios y la metadata a la vista
+    res.render("services", {
+      title: "Servicios",
+      services,
+      page: result.page,
+      totalPages: result.totalPages,
+      hasPrevPage: result.hasPrevPage,
+      hasNextPage: result.hasNextPage,
+      prevLink: result.prevLink,
+      nextLink: result.nextLink,
+    });
+  } catch (error) {
+    if(error.code === "VALIDATION:ERROR"){
+      return res.status(400).send(error.message)
+    }
+    console.log(error)
+    res.status(500).send("Error al cargar la vista")
+  }
 };
 
 const renderServiceDetail = async (req, res) => {
@@ -35,10 +55,10 @@ const renderServiceDetail = async (req, res) => {
 const renderBooking = async (req, res) => {
   try {
     const bookingsPlain = await bookingsService.getBookings();
-    const bookings = plain(bookingsPlain)
+    const bookings = plain(bookingsPlain);
     res.render("bookings", { title: "Reservas", bookings });
   } catch (error) {
-    console.log(error)
+    console.log(error);
   }
 };
 
@@ -56,13 +76,13 @@ const renderBookingDetail = async (req, res) => {
 };
 
 const renderSocketTest = (req, res) => {
-  res.render("socket-test", {title: "Prueba de Socket"})
-}
+  res.render("socket-test", { title: "Prueba de Socket" });
+};
 
 export {
   renderServices,
   renderServiceDetail,
   renderBooking,
   renderBookingDetail,
-  renderSocketTest
+  renderSocketTest,
 };

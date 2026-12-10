@@ -7,9 +7,19 @@
 <ul>
   {{#each booking.services}}
     <li>
-      <a href="/services/{{service}}">Servicio: {{service}}</a>
-      - Cantidad:
-      {{quantity}}
+      {{#if service}}
+        <a href="/services/{{service._id}}">Servicio: {{service.name}}</a>
+        <br>
+        - Duración:{{service.duration}} minutos
+        <br>
+        - Precio: ${{service.price}}
+        <br>
+        - Categoría: {{service.category}}
+      {{else}}
+        Servicio eliminado o no encontrado 
+      {{/if}}
+        <br>
+      - Cantidad: {{quantity}}
     </li>
   {{else}}
     <li>La reserva no tiene ningun servicio asociado aun.</li>

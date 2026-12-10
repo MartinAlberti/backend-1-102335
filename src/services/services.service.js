@@ -28,7 +28,7 @@ export default class ServicesService {
   getServices() {
     return this.repository.getAll();
   }
-  async getPaginatedServices(query = {}) {
+  async getPaginatedServices(query = {}, basePath = "/api/services") {
     const {
       category,
       available,
@@ -109,7 +109,7 @@ export default class ServicesService {
         sortBy,
         order,
       });
-      return `/api/services?${params}`;
+      return `${basePath}?${params}`;
     };
 
     return {

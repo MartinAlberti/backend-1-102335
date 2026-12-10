@@ -14,6 +14,9 @@ export default class BookingsRepository {
   getById(id) {
     return this.dao.getById(id);
   }
+  getByIdWithServices(id){
+      return this.dao.getByIdWithServices(id)
+    }
 
   create(data) {
     return this.dao.create(data);

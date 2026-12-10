@@ -8,4 +8,20 @@
       <p>Categoría: {{category}}</p>
       <p>Disponible: {{#if available}} Si {{else}} No {{/if}}</p>
     </article>
-  {{/each}}</div>
+    {{else}}
+   <p>No se encontraron servicios en esta pagina</p>
+  {{/each}}
+  </div>
+
+<div class ="pagination">
+  {{#if hasPrevPage}}
+   <a href="{{prevLink}}">Anterior</a>
+  {{/if}}
+   {{#if totalPages}}
+   <span>Página {{page}} de {{totalPages}}</span>
+  {{/if}}
+   {{#if hasNextPage}}
+   <a href="{{nextLink}}">Siguiente</a>
+  {{/if}}
+
+</div>
